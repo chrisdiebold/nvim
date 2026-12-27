@@ -37,6 +37,8 @@ return {
       lua = { "stylua" },
       python = { "ruff_organize_imports", "ruff_format" },
       rust = { "rustfmt" },
+      sh = { "shfmt" },
+      bash = { "shfmt" },
       sql = { "sqlfluff" },
       typescript = web,
       typescriptreact = web,

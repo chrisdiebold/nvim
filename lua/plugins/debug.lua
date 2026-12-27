@@ -42,6 +42,8 @@ return {
     "mfussenegger/nvim-dap",
     dependencies = {
       { "rcarriga/nvim-dap-ui", dependencies = { "nvim-neotest/nvim-nio" }, opts = {} },
+      "leoluz/nvim-dap-go",
+      "mfussenegger/nvim-dap-python",
     },
     keys = {
       { "<F5>", function() require("dap").continue() end, desc = "Debug: continue / start" },
@@ -61,6 +63,20 @@ return {
       { "<leader>dr", function() require("dap").repl.toggle() end, desc = "Toggle REPL" },
       { "<leader>du", function() require("dapui").toggle() end, desc = "Toggle debug UI" },
       { "<leader>de", function() require("dapui").eval() end, mode = { "n", "v" }, desc = "Eval expression" },
+      {
+        "<leader>dT",
+        function()
+          local ft = vim.bo.filetype
+          if ft == "go" then
+            require("dap-go").debug_test()
+          elseif ft == "python" then
+            require("dap-python").test_method()
+          else
+            vim.notify("No debug-test-under-cursor for " .. ft .. " (use <F5>)", vim.log.levels.WARN)
+          end
+        end,
+        desc = "Debug test under cursor (Go, Python)",
+      },
     },
     config = function()
       local dap, dapui = require("dap"), require("dapui")
@@ -73,11 +89,21 @@ return {
       vim.fn.sign_define("DapBreakpointCondition", { text = "◆", texthl = "DiagnosticWarn" })
       vim.fn.sign_define("DapStopped", { text = "▶", texthl = "DiagnosticOk", linehl = "Visual" })
 
+      local mason = vim.fn.stdpath("data") .. "/mason"
+
+      -- Go: delve. Adds "Debug", "Debug test", "Attach", and more to <F5>.
+      require("dap-go").setup({ delve = { path = mason .. "/bin/dlv" } })
+
+      -- Python: debugpy from Mason. Runs your code with the project's interpreter
+      -- (an active virtualenv, or .venv / venv in the project), not debugpy's own.
+      require("dap-python").setup(mason .. "/packages/debugpy/venv/bin/python")
+      require("dap-python").test_runner = "pytest"
+
       dap.adapters.codelldb = {
         type = "server",
         port = "${port}",
         executable = {
-          command = vim.fn.stdpath("data") .. "/mason/bin/codelldb",
+          command = mason .. "/bin/codelldb",
           args = { "--port", "${port}" },
         },
       }
@@ -87,10 +113,10 @@ return {
         request = "launch",
         cwd = "${workspaceFolder}",
         stopOnEntry = false,
-        sourceLanguages = { "rust" }, -- pretty-printers for String, Vec, etc.
       }
+      local rust = vim.tbl_extend("force", base, { sourceLanguages = { "rust" } }) -- pretty-printers for String, Vec, ...
       dap.configurations.rust = {
-        vim.tbl_extend("force", base, {
+        vim.tbl_extend("force", rust, {
           name = "Debug binary (cargo build)",
           program = function()
             return cargo_executable({ "build" }, function(a)
@@ -98,7 +124,7 @@ return {
             end)
           end,
         }),
-        vim.tbl_extend("force", base, {
+        vim.tbl_extend("force", rust, {
           name = "Debug tests (cargo test --no-run)",
           program = function()
             return cargo_executable({ "test", "--no-run" }, function(a)
@@ -106,7 +132,7 @@ return {
             end)
           end,
         }),
-        vim.tbl_extend("force", base, {
+        vim.tbl_extend("force", rust, {
           name = "Debug binary with args (cargo build)",
           program = function()
             return cargo_executable({ "build" }, function(a)
@@ -118,6 +144,28 @@ return {
           end,
         }),
       }
+
+      -- C / C++: build it yourself (with -g), then pick the executable.
+      local function pick_exe()
+        return require("dap.utils").pick_file({
+          filter = function(f)
+            return not f:find("/%.git/") and not f:find("/node_modules/")
+          end,
+        })
+      end
+      local c = {
+        vim.tbl_extend("force", base, { name = "Launch executable", program = pick_exe }),
+        vim.tbl_extend("force", base, {
+          name = "Launch executable with args",
+          program = pick_exe,
+          args = function()
+            return vim.split(vim.fn.input("Args: "), " ", { trimempty = true })
+          end,
+        }),
+        { name = "Attach to process", type = "codelldb", request = "attach", pid = require("dap.utils").pick_process },
+      }
+      dap.configurations.c = c
+      dap.configurations.cpp = c
     end,
   },
 }

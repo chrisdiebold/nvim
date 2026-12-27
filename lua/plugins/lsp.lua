@@ -1,12 +1,15 @@
 -- Servers use lspconfig names. mason-lspconfig installs them; we enable them below.
 local servers = {
   "basedpyright",
+  "bashls", -- runs shellcheck on scripts when it is installed
   "biome", -- only attaches when the project has biome.json
   "clangd",
+  "cssls",
   "docker_compose_language_service",
   "dockerls",
   "eslint", -- only attaches when the project has an eslint config
   "gopls",
+  "html",
   "jsonls",
   "lua_ls",
   "marksman",
@@ -109,7 +112,7 @@ return {
     end,
   },
 
-  -- Formatters and linters that aren't LSP servers (Mason package names)
+  -- Formatters, linters, and debug adapters that aren't LSP servers (Mason package names)
   {
     "WhoIsSethDaniel/mason-tool-installer.nvim",
     dependencies = { "mason-org/mason.nvim" },
@@ -118,11 +121,15 @@ return {
       ensure_installed = {
         "clang-format",
         "codelldb",
+        "debugpy",
+        "delve",
         "gofumpt",
         "goimports",
         "hadolint",
         "markdownlint-cli2",
         "prettierd",
+        "shellcheck",
+        "shfmt",
         "sqlfluff",
         "stylua",
       },

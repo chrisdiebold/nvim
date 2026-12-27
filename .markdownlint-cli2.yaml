@@ -1,0 +1,4 @@
+# Match stylua.toml's 120-column limit
+config:
+  MD013:
+    line_length: 120

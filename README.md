@@ -10,9 +10,9 @@ and Neovim's built-in LSP client (`vim.lsp.config` / `vim.lsp.enable`).
   don't install it through npm)
 - [`fzf`](https://github.com/junegunn/fzf) and [`ripgrep`](https://github.com/BurntSushi/ripgrep) (for fzf-lua)
 - `curl`, `unzip`, `tar`, and `gzip` (Mason downloads and unpacks packages with these)
-- `node`/`npm` (Mason installs vtsls, eslint, prettierd, markdownlint-cli2, and others through npm)
-- `python3` with `venv` (Mason installs basedpyright, clang-format, and sqlfluff through pip)
-- `go` (Mason builds gopls, gofumpt, and goimports with `go install`)
+- `node`/`npm` (Mason installs vtsls, eslint, bashls, prettierd, markdownlint-cli2, and others through npm)
+- `python3` with `venv` (Mason installs basedpyright, clang-format, sqlfluff, and debugpy through pip)
+- `go` (Mason builds gopls, gofumpt, goimports, and the delve debugger with `go install`)
 - `rustup` with the default profile (provides `cargo`, `rustfmt`, and `clippy`; Mason does not install them)
 - A [Nerd Font](https://www.nerdfonts.com/) (optional, for icons)
 
@@ -51,7 +51,9 @@ versions of `node` and `go` are also old, so install those from upstream.
 
 ```sh
 sudo apt update
-sudo apt install -y build-essential git curl unzip tar gzip fzf ripgrep python3 python3-venv python3-pip
+# wl-clipboard (Wayland) or xclip (X11) lets Neovim use the system clipboard; over SSH it falls back to OSC 52
+sudo apt install -y build-essential git curl unzip tar gzip fzf ripgrep python3 python3-venv python3-pip \
+  wl-clipboard xclip
 
 # Neovim (official release tarball)
 curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-x86_64.tar.gz
@@ -107,33 +109,34 @@ lua/plugins/             one file per area, auto-imported by lazy.nvim
 
 ## Plugins
 
-| Area        | Plugins                                                                       |
-| ----------- | ----------------------------------------------------------------------------- |
-| Colorscheme | tokyonight (`night`)                                                          |
-| Completion  | blink.cmp, friendly-snippets, lazydev                                         |
-| LSP         | nvim-lspconfig, mason, mason-lspconfig, mason-tool-installer, SchemaStore     |
-| Formatting  | conform.nvim (format on save)                                                 |
-| Linting     | nvim-lint                                                                     |
-| Debugging   | nvim-dap, nvim-dap-ui (codelldb adapter)                                      |
-| Syntax      | nvim-treesitter (`main` branch: highlighting, folds, indent)                  |
+| Area        | Plugins                                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------ |
+| Colorscheme | tokyonight (`night`)                                                                       |
+| Completion  | blink.cmp, friendly-snippets, lazydev                                                      |
+| LSP         | nvim-lspconfig, mason, mason-lspconfig, mason-tool-installer, SchemaStore                  |
+| Formatting  | conform.nvim (format on save)                                                              |
+| Linting     | nvim-lint                                                                                  |
+| Debugging   | nvim-dap, nvim-dap-ui, nvim-dap-go, nvim-dap-python                                        |
+| Syntax      | nvim-treesitter (`main` branch: highlighting, folds, indent)                               |
 | Editor      | fzf-lua, oil.nvim, gitsigns, which-key, mini.nvim (icons, ai, surround, pairs, statusline) |
 
 ## Languages
 
-| Language          | LSP                              | Formatter                              | Linter               |
-| ----------------- | -------------------------------- | -------------------------------------- | -------------------- |
-| Python            | basedpyright, ruff               | ruff                                   | ruff (LSP)           |
-| JS / TS           | vtsls, eslint\*, biome\*         | biome\* or prettierd                   | eslint / biome (LSP) |
-| Go                | gopls                            | goimports, gofumpt                     | gopls (staticcheck)  |
-| Rust              | rust_analyzer                    | rustfmt                                | clippy (on save)     |
-| C / C++           | clangd                           | clang-format                           | clang-tidy (clangd)  |
-| Lua               | lua_ls                           | stylua                                 |                      |
-| JSON / YAML       | jsonls, yamlls (SchemaStore)     | biome\* or prettierd / prettierd       |                      |
-| TOML              | taplo                            | taplo (LSP)                            |                      |
-| Markdown          | marksman                         |                                        | markdownlint-cli2    |
-| Docker            | dockerls, docker_compose_language_service |                               | hadolint             |
-| SQL               |                                  | sqlfluff\*                             |                      |
-| HTML / CSS        |                                  | prettierd                              |                      |
+| Language    | LSP                                       | Formatter                        | Linter               |
+| ----------- | ----------------------------------------- | -------------------------------- | -------------------- |
+| Python      | basedpyright, ruff                        | ruff                             | ruff (LSP)           |
+| JS / TS     | vtsls, eslint\*, biome\*                  | biome\* or prettierd             | eslint / biome (LSP) |
+| Go          | gopls                                     | goimports, gofumpt               | gopls (staticcheck)  |
+| Rust        | rust_analyzer                             | rustfmt                          | clippy (on save)     |
+| C / C++     | clangd                                    | clang-format                     | clang-tidy (clangd)  |
+| Lua         | lua_ls                                    | stylua                           |                      |
+| JSON / YAML | jsonls, yamlls (SchemaStore)              | biome\* or prettierd / prettierd |                      |
+| TOML        | taplo                                     | taplo (LSP)                      |                      |
+| Markdown    | marksman                                  |                                  | markdownlint-cli2    |
+| Docker      | dockerls, docker_compose_language_service |                                  | hadolint             |
+| SQL         |                                           | sqlfluff\*                       |                      |
+| HTML / CSS  | html, cssls                               | prettierd                        |                      |
+| Shell       | bashls                                    | shfmt                            | shellcheck (bashls)  |
 
 \* Only runs when the project has the tool's config file (`biome.json`, an eslint config, `.sqlfluff`).
 
@@ -146,71 +149,80 @@ Leader is `<Space>`, local leader is `\`. Press `<leader>` and wait for which-ke
 
 ### General
 
-| Key                 | Action                         |
-| ------------------- | ------------------------------ |
-| `<C-h/j/k/l>`       | Move between windows           |
-| `<S-h>` / `<S-l>`   | Previous / next buffer         |
-| `<leader>bd`        | Delete buffer                  |
-| `<Esc>`             | Clear search highlight         |
-| `<Esc><Esc>`        | Leave terminal mode            |
-| `-`                 | Open parent directory (oil)    |
+| Key               | Action                      |
+| ----------------- | --------------------------- |
+| `<C-h/j/k/l>`     | Move between windows        |
+| `<S-h>` / `<S-l>` | Previous / next buffer      |
+| `<leader>bd`      | Delete buffer               |
+| `<Esc>`           | Clear search highlight      |
+| `<Esc><Esc>`      | Leave terminal mode         |
+| `-`               | Open parent directory (oil) |
 
 ### Search (fzf-lua)
 
-| Key                 | Action                         |
-| ------------------- | ------------------------------ |
-| `<leader><space>`   | Find files                     |
-| `<leader>/`         | Live grep                      |
-| `<leader>,`         | Buffers                        |
-| `<leader>fr`        | Recent files                   |
-| `<leader>fc`        | Files in this config           |
-| `<leader>sw`        | Grep word under cursor         |
-| `<leader>sh`        | Help tags                      |
-| `<leader>sk`        | Keymaps                        |
+| Key                 | Action                           |
+| ------------------- | -------------------------------- |
+| `<leader><space>`   | Find files                       |
+| `<leader>/`         | Live grep                        |
+| `<leader>,`         | Buffers                          |
+| `<leader>fr`        | Recent files                     |
+| `<leader>fc`        | Files in this config             |
+| `<leader>sw`        | Grep word under cursor           |
+| `<leader>sh`        | Help tags                        |
+| `<leader>sk`        | Keymaps                          |
 | `<leader>sd` / `sD` | Document / workspace diagnostics |
-| `<leader>ss` / `sS` | Document / workspace symbols   |
-| `<leader>sr`        | Resume last search             |
+| `<leader>ss` / `sS` | Document / workspace symbols     |
+| `<leader>sr`        | Resume last search               |
 
 ### LSP and code
 
 Neovim's built-in LSP maps also apply: `K`, `grn`, `gra`, `grr`, `gri`, `grt`, `gO`, and `<C-s>`.
 
-| Key                 | Action                         |
-| ------------------- | ------------------------------ |
-| `gd` / `gD`         | Go to definition / declaration |
-| `<leader>ch`        | Toggle inlay hints             |
-| `<leader>cd`        | Line diagnostics               |
-| `<leader>xq`        | Diagnostics to quickfix        |
-| `<leader>cf`        | Format buffer or selection     |
-| `<leader>uf`        | Toggle format on save          |
+| Key          | Action                         |
+| ------------ | ------------------------------ |
+| `gd` / `gD`  | Go to definition / declaration |
+| `<leader>ch` | Toggle inlay hints             |
+| `<leader>cd` | Line diagnostics               |
+| `<leader>xq` | Diagnostics to quickfix        |
+| `<leader>cf` | Format buffer or selection     |
+| `<leader>uf` | Toggle format on save          |
 
 ### Debugging (nvim-dap)
 
-Rust debugs through codelldb. `<F5>` offers three launch options: debug the binary (`cargo build`), debug a test
-(`cargo test --no-run`), or debug the binary with arguments. Each one builds first without blocking the editor and
-asks which executable to run when there is more than one. The debug UI opens and closes with the session.
+`<F5>` starts a session and asks which launch option to use. The debug UI opens and closes with the session.
 
-| Key                     | Action                                |
-| ----------------------- | ------------------------------------- |
-| `<F5>` / `<leader>dc`   | Start / continue                      |
-| `<F10>` `<F11>` `<F12>` | Step over / into / out                |
-| `<leader>db` / `dB`     | Breakpoint / conditional breakpoint   |
-| `<leader>dC`            | Run to cursor                         |
-| `<leader>dl`            | Re-run last session                   |
-| `<leader>dt`            | Terminate                             |
-| `<leader>du`            | Toggle debug UI                       |
-| `<leader>de`            | Eval expression (cursor or selection) |
-| `<leader>dr`            | Toggle REPL                           |
+| Language | Debugger | Launch options                                                                   |
+| -------- | -------- | -------------------------------------------------------------------------------- |
+| Rust     | codelldb | Binary (`cargo build`), test (`cargo test --no-run`), binary with args           |
+| Go       | delve    | Package, test, attach, and more from nvim-dap-go                                 |
+| Python   | debugpy  | File, file with args, attach, and more from nvim-dap-python                      |
+| C / C++  | codelldb | Pick an executable (build it yourself with `-g`), with args, attach to a process |
+
+The Rust options build first without blocking the editor and ask which executable to run when there is more than one.
+Python runs your code with the project's interpreter (an active virtualenv, or `.venv` / `venv` in the project).
+
+| Key                     | Action                                       |
+| ----------------------- | -------------------------------------------- |
+| `<F5>` / `<leader>dc`   | Start / continue                             |
+| `<F10>` `<F11>` `<F12>` | Step over / into / out                       |
+| `<leader>db` / `dB`     | Breakpoint / conditional breakpoint          |
+| `<leader>dC`            | Run to cursor                                |
+| `<leader>dl`            | Re-run last session                          |
+| `<leader>dt`            | Terminate                                    |
+| `<leader>du`            | Toggle debug UI                              |
+| `<leader>de`            | Eval expression (cursor or selection)        |
+| `<leader>dr`            | Toggle REPL                                  |
+| `<leader>dT`            | Debug test under cursor (Go, Python; pytest) |
 
 ### Git (gitsigns)
 
-| Key                 | Action                         |
-| ------------------- | ------------------------------ |
-| `]h` / `[h`         | Next / previous hunk           |
-| `<leader>ghs`       | Stage hunk                     |
-| `<leader>ghr`       | Reset hunk                     |
-| `<leader>ghp`       | Preview hunk inline            |
-| `<leader>ghb`       | Blame line                     |
+| Key           | Action               |
+| ------------- | -------------------- |
+| `]h` / `[h`   | Next / previous hunk |
+| `<leader>ghs` | Stage hunk           |
+| `<leader>ghr` | Reset hunk           |
+| `<leader>ghp` | Preview hunk inline  |
+| `<leader>ghb` | Blame line           |
 
 ### Completion (blink.cmp)
 
