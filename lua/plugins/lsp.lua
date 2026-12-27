@@ -54,6 +54,10 @@ local function configure_servers()
     },
   })
 
+  vim.lsp.config("rust_analyzer", {
+    settings = { ["rust-analyzer"] = { check = { command = "clippy" } } },
+  })
+
   vim.lsp.config("clangd", {
     cmd = { "clangd", "--background-index", "--clang-tidy", "--header-insertion=iwyu" },
   })
