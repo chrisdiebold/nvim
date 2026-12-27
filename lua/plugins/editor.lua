@@ -28,6 +28,21 @@ return {
   },
 
   {
+    "nvim-tree/nvim-tree.lua",
+    cmd = { "NvimTreeToggle", "NvimTreeFindFileToggle" },
+    keys = { { "<leader>e", "<cmd>NvimTreeFindFileToggle<cr>", desc = "File tree" } },
+    opts = {
+      -- Leave directory buffers to oil, so `nvim .` and `:e dir/` still open oil
+      hijack_netrw = false,
+      hijack_directories = { enable = false },
+      view = { width = 35 },
+      renderer = { group_empty = true }, -- show a/b/c as one row when folders only hold one folder
+      filters = { git_ignored = false }, -- show gitignored files, dimmed
+      sync_root_with_cwd = true,
+    },
+  },
+
+  {
     "lewis6991/gitsigns.nvim",
     event = { "BufReadPre", "BufNewFile" },
     opts = {

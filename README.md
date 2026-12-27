@@ -113,16 +113,16 @@ lua/plugins/             one file per area, auto-imported by lazy.nvim
 
 ## Plugins
 
-| Area        | Plugins                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------ |
-| Colorscheme | tokyonight (`night`)                                                                       |
-| Completion  | blink.cmp, friendly-snippets, lazydev                                                      |
-| LSP         | nvim-lspconfig, mason, mason-lspconfig, mason-tool-installer, SchemaStore                  |
-| Formatting  | conform.nvim (format on save)                                                              |
-| Linting     | nvim-lint                                                                                  |
-| Debugging   | nvim-dap, nvim-dap-ui, nvim-dap-go, nvim-dap-python                                        |
-| Syntax      | nvim-treesitter (`main` branch: highlighting, folds, indent)                               |
-| Editor      | fzf-lua, oil.nvim, gitsigns, which-key, mini.nvim (icons, ai, surround, pairs, statusline) |
+| Area        | Plugins                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| Colorscheme | tokyonight (`night`)                                                                                  |
+| Completion  | blink.cmp, friendly-snippets, lazydev                                                                 |
+| LSP         | nvim-lspconfig, mason, mason-lspconfig, mason-tool-installer, SchemaStore                             |
+| Formatting  | conform.nvim (format on save)                                                                         |
+| Linting     | nvim-lint                                                                                             |
+| Debugging   | nvim-dap, nvim-dap-ui, nvim-dap-go, nvim-dap-python                                                   |
+| Syntax      | nvim-treesitter (`main` branch: highlighting, folds, indent)                                          |
+| Editor      | fzf-lua, oil.nvim, nvim-tree, gitsigns, which-key, mini.nvim (icons, ai, surround, pairs, statusline) |
 
 ## Languages
 
@@ -153,14 +153,15 @@ Leader is `<Space>`, local leader is `\`. Press `<leader>` and wait for which-ke
 
 ### General
 
-| Key               | Action                      |
-| ----------------- | --------------------------- |
-| `<C-h/j/k/l>`     | Move between windows        |
-| `<S-h>` / `<S-l>` | Previous / next buffer      |
-| `<leader>bd`      | Delete buffer               |
-| `<Esc>`           | Clear search highlight      |
-| `<Esc><Esc>`      | Leave terminal mode         |
-| `-`               | Open parent directory (oil) |
+| Key               | Action                                                                        |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `<C-h/j/k/l>`     | Move between windows                                                          |
+| `<S-h>` / `<S-l>` | Previous / next buffer                                                        |
+| `<leader>bd`      | Delete buffer                                                                 |
+| `<Esc>`           | Clear search highlight                                                        |
+| `<Esc><Esc>`      | Leave terminal mode                                                           |
+| `-`               | Open parent directory (oil)                                                   |
+| `<leader>e`       | Toggle file tree, revealing the current file (nvim-tree; `g?` lists its keys) |
 
 ### Search (fzf-lua)
 
