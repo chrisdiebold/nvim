@@ -12,9 +12,7 @@ return {
 
     vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
       group = vim.api.nvim_create_augroup("user_lint", { clear = true }),
-      callback = function()
-        lint.try_lint()
-      end,
+      callback = function() lint.try_lint() end,
     })
   end,
 }

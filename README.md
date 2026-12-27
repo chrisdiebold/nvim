@@ -13,7 +13,8 @@ and Neovim's built-in LSP client (`vim.lsp.config` / `vim.lsp.enable`).
 - `node`/`npm` (Mason installs vtsls, eslint, bashls, prettierd, markdownlint-cli2, and others through npm)
 - `python3` with `venv` (Mason installs basedpyright, clang-format, sqlfluff, and debugpy through pip)
 - `go` (Mason builds gopls, gofumpt, goimports, and the delve debugger with `go install`)
-- `rustup` with the default profile (provides `cargo`, `rustfmt`, and `clippy`; Mason does not install them)
+- `rustup` with the default profile plus the `rust-analyzer` component (provides `cargo`, `rustfmt`, `clippy`, and
+  `rust-analyzer`; Mason does not install them, so rust-analyzer matches your toolchain)
 - A [Nerd Font](https://www.nerdfonts.com/) (optional, for icons)
 
 Everything else (LSP servers, formatters, linters, and the codelldb debugger) is installed by Mason on first launch.
@@ -40,6 +41,8 @@ sudo installer -pkg "${GO_VERSION}.darwin-${GO_ARCH}.pkg" -target /
 echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.zshrc
 
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y   # Rust: cargo, rustfmt, clippy
+. "$HOME/.cargo/env"
+rustup component add rust-analyzer
 brew install --cask font-jetbrains-mono-nerd-font   # optional
 ```
 
@@ -75,9 +78,10 @@ sudo rm -rf /usr/local/go
 sudo tar -C /usr/local -xzf "${GO_VERSION}.linux-amd64.tar.gz"
 echo 'export PATH="/usr/local/go/bin:$HOME/go/bin:$PATH"' >> ~/.bashrc
 
-# Rust (includes cargo, rustfmt, and clippy), then the tree-sitter CLI
+# Rust (includes cargo, rustfmt, and clippy), rust-analyzer, then the tree-sitter CLI
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 . "$HOME/.cargo/env"
+rustup component add rust-analyzer
 cargo install --locked tree-sitter-cli
 ```
 

@@ -33,9 +33,7 @@ return {
     opts = {
       on_attach = function(buf)
         local gs = require("gitsigns")
-        local function map(mode, lhs, rhs, desc)
-          vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
-        end
+        local function map(mode, lhs, rhs, desc) vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc }) end
         map("n", "]h", function() gs.nav_hunk("next") end, "Next hunk")
         map("n", "[h", function() gs.nav_hunk("prev") end, "Prev hunk")
         map({ "n", "v" }, "<leader>ghs", "<cmd>Gitsigns stage_hunk<cr>", "Stage hunk")

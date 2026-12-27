@@ -33,9 +33,7 @@ opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 opt.completeopt = { "menu", "menuone", "noselect" }
 
 -- Deferred: the clipboard provider can be slow to start on macOS
-vim.schedule(function()
-  opt.clipboard = "unnamedplus"
-end)
+vim.schedule(function() opt.clipboard = "unnamedplus" end)
 
 vim.diagnostic.config({
   severity_sort = true,

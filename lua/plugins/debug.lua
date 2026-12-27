@@ -4,9 +4,7 @@
 ---@param want fun(artifact: table): boolean
 local function cargo_executable(args, want)
   return coroutine.create(function(dap_co)
-    local function done(path)
-      coroutine.resume(dap_co, path or require("dap").ABORT)
-    end
+    local function done(path) coroutine.resume(dap_co, path or require("dap").ABORT) end
     local cmd = vim.list_extend({ "cargo" }, args)
     table.insert(cmd, "--message-format=json")
     vim.notify("Running " .. table.concat(cmd, " ") .. " ...")
@@ -28,9 +26,7 @@ local function cargo_executable(args, want)
         end
         vim.ui.select(exes, {
           prompt = "Executable",
-          format_item = function(p)
-            return vim.fn.fnamemodify(p, ":.")
-          end,
+          format_item = function(p) return vim.fn.fnamemodify(p, ":.") end,
         }, done)
       end)
     end)
@@ -119,38 +115,28 @@ return {
         vim.tbl_extend("force", rust, {
           name = "Debug binary (cargo build)",
           program = function()
-            return cargo_executable({ "build" }, function(a)
-              return vim.tbl_contains(a.target.kind, "bin")
-            end)
+            return cargo_executable({ "build" }, function(a) return vim.tbl_contains(a.target.kind, "bin") end)
           end,
         }),
         vim.tbl_extend("force", rust, {
           name = "Debug tests (cargo test --no-run)",
           program = function()
-            return cargo_executable({ "test", "--no-run" }, function(a)
-              return a.profile.test
-            end)
+            return cargo_executable({ "test", "--no-run" }, function(a) return a.profile.test end)
           end,
         }),
         vim.tbl_extend("force", rust, {
           name = "Debug binary with args (cargo build)",
           program = function()
-            return cargo_executable({ "build" }, function(a)
-              return vim.tbl_contains(a.target.kind, "bin")
-            end)
+            return cargo_executable({ "build" }, function(a) return vim.tbl_contains(a.target.kind, "bin") end)
           end,
-          args = function()
-            return vim.split(vim.fn.input("Args: "), " ", { trimempty = true })
-          end,
+          args = function() return vim.split(vim.fn.input("Args: "), " ", { trimempty = true }) end,
         }),
       }
 
       -- C / C++: build it yourself (with -g), then pick the executable.
       local function pick_exe()
         return require("dap.utils").pick_file({
-          filter = function(f)
-            return not f:find("/%.git/") and not f:find("/node_modules/")
-          end,
+          filter = function(f) return not f:find("/%.git/") and not f:find("/node_modules/") end,
         })
       end
       local c = {
@@ -158,9 +144,7 @@ return {
         vim.tbl_extend("force", base, {
           name = "Launch executable with args",
           program = pick_exe,
-          args = function()
-            return vim.split(vim.fn.input("Args: "), " ", { trimempty = true })
-          end,
+          args = function() return vim.split(vim.fn.input("Args: "), " ", { trimempty = true }) end,
         }),
         { name = "Attach to process", type = "codelldb", request = "attach", pid = require("dap.utils").pick_process },
       }

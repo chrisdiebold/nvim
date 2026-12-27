@@ -1,3 +1,4 @@
+-- stylua: ignore
 local parsers = {
   "bash", "c", "cpp", "css", "diff", "dockerfile", "go", "gomod", "gosum", "html",
   "javascript", "jsdoc", "json", "lua", "luadoc", "markdown", "markdown_inline", "python",

@@ -14,7 +14,7 @@ local servers = {
   "lua_ls",
   "marksman",
   "ruff",
-  "rust_analyzer",
+  "rust_analyzer", -- from rustup, not Mason (see below)
   "taplo",
   "vtsls",
   "yamlls",
@@ -57,7 +57,9 @@ local function configure_servers()
     },
   })
 
+  -- rustup's rust-analyzer follows the project's toolchain (rust-toolchain.toml) and matches the compiler
   vim.lsp.config("rust_analyzer", {
+    cmd = { (vim.env.CARGO_HOME or vim.fn.expand("~/.cargo")) .. "/bin/rust-analyzer" },
     settings = { ["rust-analyzer"] = { check = { command = "clippy" } } },
   })
 
@@ -89,7 +91,7 @@ return {
       require("mason").setup()
       -- Enable only our list, not every LSP that happens to be installed in Mason
       require("mason-lspconfig").setup({
-        ensure_installed = servers,
+        ensure_installed = vim.tbl_filter(function(s) return s ~= "rust_analyzer" end, servers),
         automatic_enable = false,
       })
       vim.lsp.enable(servers)
@@ -99,14 +101,16 @@ return {
       vim.api.nvim_create_autocmd("LspAttach", {
         group = vim.api.nvim_create_augroup("user_lsp", { clear = true }),
         callback = function(ev)
-          local function map(lhs, rhs, desc)
-            vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc })
-          end
+          local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc }) end
           map("gd", vim.lsp.buf.definition, "Goto definition")
           map("gD", vim.lsp.buf.declaration, "Goto declaration")
-          map("<leader>ch", function()
-            vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }), { bufnr = ev.buf })
-          end, "Toggle inlay hints")
+          map(
+            "<leader>ch",
+            function()
+              vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = ev.buf }), { bufnr = ev.buf })
+            end,
+            "Toggle inlay hints"
+          )
         end,
       })
     end,
