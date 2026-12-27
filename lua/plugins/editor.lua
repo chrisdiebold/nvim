@@ -69,8 +69,9 @@ return {
     version = false,
     lazy = false,
     config = function()
-      require("mini.icons").setup()
-      MiniIcons.mock_nvim_web_devicons()
+      local icons = require("mini.icons")
+      icons.setup()
+      icons.mock_nvim_web_devicons()
       require("mini.ai").setup() -- extra text objects: a/i + f (function), a (argument), q (quote), ...
       require("mini.surround").setup() -- sa / sd / sr
       require("mini.pairs").setup()
