@@ -117,6 +117,7 @@ return {
     opts = {
       ensure_installed = {
         "clang-format",
+        "codelldb",
         "gofumpt",
         "goimports",
         "hadolint",

@@ -54,6 +54,7 @@ return {
       spec = {
         { "<leader>b", group = "buffer" },
         { "<leader>c", group = "code" },
+        { "<leader>d", group = "debug" },
         { "<leader>f", group = "file" },
         { "<leader>g", group = "git" },
         { "<leader>gh", group = "hunks" },

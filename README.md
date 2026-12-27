@@ -5,17 +5,18 @@ and Neovim's built-in LSP client (`vim.lsp.config` / `vim.lsp.enable`).
 
 ## Requirements
 
-- Neovim 0.11+
-- `git`, a C compiler, and the [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) CLI (for parsers)
+- Neovim 0.12+ (the `main` branch of nvim-treesitter needs it)
+- `git`, a C compiler, and the [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) CLI 0.26.1+ (for parsers;
+  don't install it through npm)
 - [`fzf`](https://github.com/junegunn/fzf) and [`ripgrep`](https://github.com/BurntSushi/ripgrep) (for fzf-lua)
 - `curl`, `unzip`, `tar`, and `gzip` (Mason downloads and unpacks packages with these)
-- `node`/`npm` (Mason installs basedpyright, vtsls, eslint, prettierd, markdownlint-cli2, and others through npm)
-- `python3` with `venv` (Mason installs sqlfluff through pip)
+- `node`/`npm` (Mason installs vtsls, eslint, prettierd, markdownlint-cli2, and others through npm)
+- `python3` with `venv` (Mason installs basedpyright, clang-format, and sqlfluff through pip)
 - `go` (Mason builds gopls, gofumpt, and goimports with `go install`)
-- `rustup` (provides `rustfmt`; Mason does not install it)
+- `rustup` with the default profile (provides `cargo`, `rustfmt`, and `clippy`; Mason does not install them)
 - A [Nerd Font](https://www.nerdfonts.com/) (optional, for icons)
 
-Everything else (LSP servers, formatters, linters) is installed by Mason on first launch.
+Everything else (LSP servers, formatters, linters, and the codelldb debugger) is installed by Mason on first launch.
 
 ### macOS
 
@@ -32,7 +33,7 @@ curl -LO "https://go.dev/dl/${GO_VERSION}.darwin-${GO_ARCH}.pkg"
 sudo installer -pkg "${GO_VERSION}.darwin-${GO_ARCH}.pkg" -target /
 echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.zshrc
 
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y   # Rust, includes rustfmt
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y   # Rust: cargo, rustfmt, clippy
 brew install --cask font-jetbrains-mono-nerd-font   # optional
 ```
 
@@ -52,10 +53,9 @@ sudo rm -rf /opt/nvim-linux-x86_64
 sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 echo 'export PATH="/opt/nvim-linux-x86_64/bin:$PATH"' >> ~/.bashrc
 
-# Node via nvm, then the tree-sitter CLI
+# Node via nvm
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
 nvm install --lts
-npm install -g tree-sitter-cli
 
 # Go (official tarball from go.dev)
 GO_VERSION=$(curl -s 'https://go.dev/VERSION?m=text' | head -n1)
@@ -64,8 +64,10 @@ sudo rm -rf /usr/local/go
 sudo tar -C /usr/local -xzf "${GO_VERSION}.linux-amd64.tar.gz"
 echo 'export PATH="/usr/local/go/bin:$HOME/go/bin:$PATH"' >> ~/.bashrc
 
-# Rust (includes rustfmt)
+# Rust (includes cargo, rustfmt, and clippy), then the tree-sitter CLI
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+. "$HOME/.cargo/env"
+cargo install --locked tree-sitter-cli
 ```
 
 On ARM machines, use `nvim-linux-arm64.tar.gz` and `linux-arm64` for Go instead. For icons, download a Nerd Font from
@@ -81,7 +83,7 @@ nvim
 ```
 
 The first launch bootstraps lazy.nvim and installs the plugins. Mason then installs the LSP servers, formatters,
-and linters, and nvim-treesitter installs the parsers. Plugin versions are pinned in `lazy-lock.json`.
+linters, and debugger, and nvim-treesitter installs the parsers. Plugin versions are pinned in `lazy-lock.json`.
 
 ## Layout
 
@@ -103,6 +105,7 @@ lua/plugins/             one file per area, auto-imported by lazy.nvim
 | LSP         | nvim-lspconfig, mason, mason-lspconfig, mason-tool-installer, SchemaStore     |
 | Formatting  | conform.nvim (format on save)                                                 |
 | Linting     | nvim-lint                                                                     |
+| Debugging   | nvim-dap, nvim-dap-ui (codelldb adapter)                                      |
 | Syntax      | nvim-treesitter (`main` branch: highlighting, folds, indent)                  |
 | Editor      | fzf-lua, oil.nvim, gitsigns, which-key, mini.nvim (icons, ai, surround, pairs, statusline) |
 
@@ -113,7 +116,7 @@ lua/plugins/             one file per area, auto-imported by lazy.nvim
 | Python            | basedpyright, ruff               | ruff                                   | ruff (LSP)           |
 | JS / TS           | vtsls, eslint\*, biome\*         | biome\* or prettierd                   | eslint / biome (LSP) |
 | Go                | gopls                            | goimports, gofumpt                     | gopls (staticcheck)  |
-| Rust              | rust_analyzer                    | rustfmt                                | rust_analyzer        |
+| Rust              | rust_analyzer                    | rustfmt                                | clippy (on save)     |
 | C / C++           | clangd                           | clang-format                           | clang-tidy (clangd)  |
 | Lua               | lua_ls                           | stylua                                 |                      |
 | JSON / YAML       | jsonls, yamlls (SchemaStore)     | biome\* or prettierd / prettierd       |                      |
@@ -171,6 +174,24 @@ Neovim's built-in LSP maps also apply: `K`, `grn`, `gra`, `grr`, `gri`, `grt`, `
 | `<leader>xq`        | Diagnostics to quickfix        |
 | `<leader>cf`        | Format buffer or selection     |
 | `<leader>uf`        | Toggle format on save          |
+
+### Debugging (nvim-dap)
+
+Rust debugs through codelldb. `<F5>` offers three launch options: debug the binary (`cargo build`), debug a test
+(`cargo test --no-run`), or debug the binary with arguments. Each one builds first without blocking the editor and
+asks which executable to run when there is more than one. The debug UI opens and closes with the session.
+
+| Key                     | Action                                |
+| ----------------------- | ------------------------------------- |
+| `<F5>` / `<leader>dc`   | Start / continue                      |
+| `<F10>` `<F11>` `<F12>` | Step over / into / out                |
+| `<leader>db` / `dB`     | Breakpoint / conditional breakpoint   |
+| `<leader>dC`            | Run to cursor                         |
+| `<leader>dl`            | Re-run last session                   |
+| `<leader>dt`            | Terminate                             |
+| `<leader>du`            | Toggle debug UI                       |
+| `<leader>de`            | Eval expression (cursor or selection) |
+| `<leader>dr`            | Toggle REPL                           |
 
 ### Git (gitsigns)
 
