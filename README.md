@@ -24,7 +24,13 @@ Install the Xcode command line tools (C compiler, `git`) and [Homebrew](https://
 
 ```sh
 xcode-select --install
-brew install neovim git tree-sitter-cli fzf ripgrep node python
+brew install neovim git tree-sitter-cli fzf ripgrep fnm python
+
+# Node via fnm (Homebrew doesn't edit ~/.zshrc, so add the hook yourself)
+echo 'eval "$(fnm env --use-on-cd --version-file-strategy=recursive --shell zsh)"' >> ~/.zshrc
+eval "$(fnm env --shell zsh)"
+fnm install --lts
+fnm default lts-latest
 
 # Go (official installer from go.dev; installs to /usr/local/go and adds it to PATH)
 GO_VERSION=$(curl -s 'https://go.dev/VERSION?m=text' | head -n1)
