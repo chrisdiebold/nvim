@@ -53,9 +53,12 @@ sudo rm -rf /opt/nvim-linux-x86_64
 sudo tar -C /opt -xzf nvim-linux-x86_64.tar.gz
 echo 'export PATH="/opt/nvim-linux-x86_64/bin:$PATH"' >> ~/.bashrc
 
-# Node via nvm
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
-nvm install --lts
+# Node via fnm (the installer adds fnm to ~/.bashrc; the next two lines load it in this shell)
+curl -fsSL https://fnm.vercel.app/install | bash
+export PATH="$HOME/.local/share/fnm:$PATH"
+eval "$(fnm env --shell bash)"
+fnm install --lts
+fnm default lts-latest
 
 # Go (official tarball from go.dev)
 GO_VERSION=$(curl -s 'https://go.dev/VERSION?m=text' | head -n1)
