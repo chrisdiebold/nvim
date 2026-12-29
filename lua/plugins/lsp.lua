@@ -104,6 +104,7 @@ return {
           local function map(lhs, rhs, desc) vim.keymap.set("n", lhs, rhs, { buffer = ev.buf, desc = desc }) end
           map("gd", vim.lsp.buf.definition, "Goto definition")
           map("gD", vim.lsp.buf.declaration, "Goto declaration")
+          vim.keymap.set({ "n", "x" }, "<leader>ca", vim.lsp.buf.code_action, { buffer = ev.buf, desc = "Code action" })
           map(
             "<leader>ch",
             function()
