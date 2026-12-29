@@ -158,6 +158,12 @@ return {
         "stylua",
       },
     },
+    config = function(_, opts)
+      local mti = require("mason-tool-installer")
+      mti.setup(opts)
+      -- The plugin's own VimEnter hook has already fired by VeryLazy, so trigger the install check here
+      mti.run_on_start()
+    end,
   },
 
   -- Neovim API completion and types when editing this config
