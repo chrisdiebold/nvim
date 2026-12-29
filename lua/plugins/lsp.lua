@@ -63,6 +63,25 @@ local function configure_servers()
     settings = { ["rust-analyzer"] = { check = { command = "clippy" } } },
   })
 
+  -- Inlay hints are off by default in both servers; these only take effect when toggled on (<leader>ch)
+  local ts_hints = {
+    inlayHints = {
+      parameterNames = { enabled = "literals" },
+      parameterTypes = { enabled = true },
+      variableTypes = { enabled = true },
+      propertyDeclarationTypes = { enabled = true },
+      functionLikeReturnTypes = { enabled = true },
+      enumMemberValues = { enabled = true },
+    },
+  }
+  vim.lsp.config("vtsls", {
+    settings = { typescript = ts_hints, javascript = ts_hints },
+  })
+
+  vim.lsp.config("lua_ls", {
+    settings = { Lua = { hint = { enable = true } } },
+  })
+
   vim.lsp.config("clangd", {
     cmd = { "clangd", "--background-index", "--clang-tidy", "--header-insertion=iwyu" },
   })
